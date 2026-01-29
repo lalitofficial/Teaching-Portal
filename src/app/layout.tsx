@@ -8,7 +8,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: "Teaching Portal",
+  title: "WieTeach",
   description: "Import, annotate, and record teaching sessions.",
 };
 
