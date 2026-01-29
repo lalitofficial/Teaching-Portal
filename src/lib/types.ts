@@ -7,6 +7,8 @@ export type Stroke = {
   size: number;
   points: number[];
   opacity: number;
+  closed?: boolean;
+  fill?: boolean;
 };
 
 export type Slide = {
@@ -35,8 +37,12 @@ export type RecordingEntry = {
   id: string;
   createdAt: number;
   duration: number;
+  title?: string;
   filename: string;
   blob: Blob;
+  notes?: string;
+  mimeType?: string;
+  profile?: "efficient" | "editing";
 };
 
 export type RecordingView = RecordingEntry & {
