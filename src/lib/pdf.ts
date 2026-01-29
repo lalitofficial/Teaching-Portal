@@ -1,6 +1,3 @@
-const PDF_WORKER_SRC =
-  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.worker.min.mjs";
-
 export type RenderedPage = {
   dataUrl: string;
   width: number;
@@ -8,9 +5,25 @@ export type RenderedPage = {
 };
 
 export async function loadPdfDocument(data: ArrayBuffer) {
-  const pdfjsLib = await import("pdfjs-dist/build/pdf");
-  pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_SRC;
-  return pdfjsLib.getDocument({ data }).promise;
+  let pdfjsLib: any;
+  try {
+    pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  } catch (error) {
+    pdfjsLib = await import(
+      /* webpackIgnore: true */
+      "https://unpkg.com/pdfjs-dist@4.8.69/legacy/build/pdf.min.mjs"
+    );
+  }
+
+  const version =
+    typeof pdfjsLib?.version === "string" ? pdfjsLib.version : "4.8.69";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${version}/legacy/build/pdf.worker.min.mjs`;
+
+  return pdfjsLib.getDocument({
+    data,
+    disableWorker: true,
+    useWorkerFetch: false,
+  }).promise;
 }
 
 export async function renderPdfPage(

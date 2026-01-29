@@ -67,11 +67,35 @@ export async function saveRecording(recording: RecordingEntry) {
   }
 }
 
+export async function updateRecordingNotes(id: string, notes: string) {
+  try {
+    const db = await getDb();
+    const existing = await db.get("recordings", id);
+    if (!existing) return;
+    await db.put(
+      "recordings",
+      { ...existing, notes },
+      id
+    );
+  } catch (error) {
+    // Best-effort
+  }
+}
+
 export async function listRecordings(): Promise<RecordingEntry[]> {
   try {
     const db = await getDb();
     return await db.getAll("recordings");
   } catch (error) {
     return [];
+  }
+}
+
+export async function deleteRecording(id: string) {
+  try {
+    const db = await getDb();
+    await db.delete("recordings", id);
+  } catch (error) {
+    // Best-effort
   }
 }
