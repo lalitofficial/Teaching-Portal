@@ -274,117 +274,120 @@ async function loadTemplateFromFile(file: File): Promise<SlideTemplate> {
   return buildTemplateFromImage(img, file.name, dataUrl);
 }
 
-const SortableSlideCard = React.memo(function SortableSlideCard({
-  slide,
-  index,
-  active,
-  onSelect,
-  onDelete,
-  selected,
-  onToggleSelect,
-}: {
-  slide: Slide;
-  index: number;
-  active: boolean;
-  onSelect: () => void;
-  onDelete?: () => void;
-  selected: boolean;
-  onToggleSelect: (checked: boolean) => void;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: slide.id });
+const SortableSlideCard = React.memo(
+  function SortableSlideCard({
+    slide,
+    index,
+    active,
+    onSelect,
+    onDelete,
+    selected,
+    onToggleSelect,
+  }: {
+    slide: Slide;
+    index: number;
+    active: boolean;
+    onSelect: () => void;
+    onDelete?: () => void;
+    selected: boolean;
+    onToggleSelect: (checked: boolean) => void;
+  }) {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+      isDragging,
+    } = useSortable({ id: slide.id });
 
-  const style: React.CSSProperties = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.6 : 1,
-  };
+    const style: React.CSSProperties = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.6 : 1,
+    };
 
-  const thumbnailSrc = useMemo(
-    () => slide.thumbnailDataUrl ?? slide.backgroundDataUrl ?? "",
-    [slide.thumbnailDataUrl, slide.backgroundDataUrl],
-  );
+    const thumbnailSrc = useMemo(
+      () => slide.thumbnailDataUrl ?? slide.backgroundDataUrl ?? "",
+      [slide.thumbnailDataUrl, slide.backgroundDataUrl],
+    );
 
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`slide-card ${active ? "active" : ""} ${
-        selected ? "selected" : ""
-      }`}
-      onClick={onSelect}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onSelect();
-        }
-      }}
-      {...attributes}
-      {...listeners}
-    >
-      <label
-        className="slide-select"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => event.stopPropagation()}
+    return (
+      <div
+        ref={setNodeRef}
+        style={style}
+        className={`slide-card ${active ? "active" : ""} ${
+          selected ? "selected" : ""
+        }`}
+        onClick={onSelect}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onSelect();
+          }
+        }}
+        {...attributes}
+        {...listeners}
       >
-        <input
-          type="checkbox"
-          checked={selected}
-          onChange={(event) => onToggleSelect(event.target.checked)}
-          aria-label={`Select slide ${index + 1}`}
-        />
-      </label>
-      <div className="slide-thumbnail">
-        {thumbnailSrc ? (
-          <img src={thumbnailSrc} alt={slide.title} />
-        ) : (
-          <span>{slide.type === "blank" ? "Blank" : "Slide"}</span>
+        <label
+          className="slide-select"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={(event) => onToggleSelect(event.target.checked)}
+            aria-label={`Select slide ${index + 1}`}
+          />
+        </label>
+        <div className="slide-thumbnail">
+          {thumbnailSrc ? (
+            <img src={thumbnailSrc} alt={slide.title} />
+          ) : (
+            <span>{slide.type === "blank" ? "Blank" : "Slide"}</span>
+          )}
+        </div>
+        <div className="slide-meta">
+          <span>Slide {index + 1}</span>
+          <span>{slide.type === "blank" ? "Blank" : "PDF"}</span>
+        </div>
+        {onDelete && (
+          <button
+            type="button"
+            className="slide-delete"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDelete();
+            }}
+            aria-label="Delete slide"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6l12 12M18 6l-12 12"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
         )}
       </div>
-      <div className="slide-meta">
-        <span>Slide {index + 1}</span>
-        <span>{slide.type === "blank" ? "Blank" : "PDF"}</span>
-      </div>
-      {onDelete && (
-        <button
-          type="button"
-          className="slide-delete"
-          onClick={(event) => {
-            event.stopPropagation();
-            onDelete();
-          }}
-          aria-label="Delete slide"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M6 6l12 12M18 6l-12 12"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      )}
-    </div>
-  );
-}, (prev, next) => {
-  return (
-    prev.slide.id === next.slide.id &&
-    prev.slide.thumbnailDataUrl === next.slide.thumbnailDataUrl &&
-    prev.slide.backgroundDataUrl === next.slide.backgroundDataUrl &&
-    prev.slide.type === next.slide.type &&
-    prev.slide.title === next.slide.title &&
-    prev.index === next.index &&
-    prev.active === next.active &&
-    prev.selected === next.selected
-  );
-});
+    );
+  },
+  (prev, next) => {
+    return (
+      prev.slide.id === next.slide.id &&
+      prev.slide.thumbnailDataUrl === next.slide.thumbnailDataUrl &&
+      prev.slide.backgroundDataUrl === next.slide.backgroundDataUrl &&
+      prev.slide.type === next.slide.type &&
+      prev.slide.title === next.slide.title &&
+      prev.index === next.index &&
+      prev.active === next.active &&
+      prev.selected === next.selected
+    );
+  },
+);
 
 export default function TeachingPortalPage() {
   const [deck, setDeck] = useState<Deck | null>(null);
@@ -1761,12 +1764,12 @@ export default function TeachingPortalPage() {
         return;
       }
 
-    if (
-      (tool === "pen" || tool === "highlighter" || tool === "eraser") &&
-      !recordingActive
-    ) {
-      setCursorPoint(pointer);
-    }
+      if (
+        (tool === "pen" || tool === "highlighter" || tool === "eraser") &&
+        !recordingActive
+      ) {
+        setCursorPoint(pointer);
+      }
 
       if (tool === "eraser" && eraserMode === "lasso") {
         if (!lassoActive) return;
@@ -1806,7 +1809,7 @@ export default function TeachingPortalPage() {
       let nextX = baseX;
       let nextY = baseY;
       if (tool === "pen" || tool === "highlighter") {
-        const smoothing = tool === "pen" ? 0.15 : 0.25;
+        const smoothing = tool === "pen" ? 0.55 : 0.65;
         const prev = smoothingRef.current ?? { x: baseX, y: baseY };
         nextX = prev.x + (baseX - prev.x) * smoothing;
         nextY = prev.y + (baseY - prev.y) * smoothing;
@@ -2028,7 +2031,10 @@ export default function TeachingPortalPage() {
         cache = document.createElement("canvas");
         recordingCacheCanvasRef.current = cache;
       }
-      if (cache.width !== composite.width || cache.height !== composite.height) {
+      if (
+        cache.width !== composite.width ||
+        cache.height !== composite.height
+      ) {
         cache.width = composite.width;
         cache.height = composite.height;
       }
